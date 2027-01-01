@@ -1,0 +1,257 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>双 AI 协作中心 2.0</title>
+<style>
+:root{--ink:#192e2c;--gray:#667672;--line:#e2e8e4;--green:#106c58;--pale:#e4f2ea;--paper:#fff;--blue:#465fc2;--bluebg:#eef2ff;--warn:#b25d15;--warnbg:#fff6eb;--red:#a43b2f;--redbg:#fff0ec}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body,button,input,textarea,select{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif;font-size:14px;color:var(--ink)}
+body{height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr);background:var(--paper);overflow:hidden}
+svg{width:17px;height:17px;flex:none;vertical-align:middle}
+button{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 11px;border-radius:9px;white-space:nowrap;transition:background .15s,border-color .15s}
+button:hover{background:#eef3ef}button:disabled{opacity:.46;cursor:default}input,textarea,select{outline:none}button:focus-visible{outline:2px solid #4c9d88;outline-offset:1px}
+.small{font-size:12px;color:var(--gray)}.row{display:flex;align-items:center;gap:8px}.spread{justify-content:space-between}.stack{display:flex;flex-direction:column;gap:4px;min-width:0}.cut{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}
+button.primary{color:white;background:var(--green);font-weight:600}button.primary:hover{background:#0b5546}
+button.border{border:1px solid var(--line);font-size:12.5px;background:white}button.border:hover{background:#f5f9f7}
+button.danger{background:var(--redbg);color:var(--red);font-weight:600}button.danger:hover{background:#ffe1d8}
+button.dangerSolid{background:#c83e32;color:white;font-weight:600}button.dangerSolid:hover{background:#a92f24}
+button.soft{background:#f2f6f4;color:#28463e;font-size:12.5px}button.soft:hover{background:#e6efea}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:500;background:#eef3f0;color:#3d574f}
+.tag.green{background:#dff4e9;color:#0e644f}.tag.blue{background:var(--bluebg);color:var(--blue)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.red{background:var(--redbg);color:var(--red)}
+
+aside{display:flex;flex-direction:column;min-height:0;padding:20px 14px 12px;background:#f4f7f5;border-right:1px solid var(--line)}
+.brand{padding:0 6px 18px;font-size:16.5px;font-weight:650;gap:10px}.brand svg{width:32px;height:32px}.ver{font-size:11px;padding:2px 6px;border-radius:6px;background:#dff4e9;color:var(--green);font-weight:700}
+.new{height:42px;justify-content:flex-start;padding-left:14px}
+.find{margin:12px 0 18px;padding:0 10px;color:#798786;border:1px solid #dde5e1;border-radius:10px;height:36px;background:#fff}.find input{min-width:0;border:0;background:transparent;width:100%;font-size:13px}.find:focus-within{border-color:#76ad99}
+.caption{margin:0 6px 8px;font-size:12px;font-weight:600;color:#6c7d77}.caption span{font-size:11px;font-weight:400}
+.captionBtn{font-size:11.5px;padding:3px 7px;border-radius:7px;color:#4a635c;font-weight:500}.captionBtn:hover{background:#e6eeea;color:var(--green)}.captionBtn.on{background:#dff1e7;color:var(--green);font-weight:600}
+.batchBar{margin:0 2px 8px;padding:8px 9px;border:1px solid #d9e4de;border-radius:10px;background:white;display:grid;gap:7px}
+.batchBar .batchInfo{font-size:11.5px;color:#526962;line-height:1.4}
+.batchBar .batchRow{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.batchBar button{font-size:11.5px;padding:4px 8px;border-radius:7px}
+.batchBar .batchDelBtn{width:100%;height:32px;font-size:12px}
+.hist{overflow:auto;flex:1;min-height:0;scrollbar-width:thin}
+.histItem{position:relative;display:flex;align-items:center;border-radius:9px;margin-bottom:3px;transition:background .15s}
+.histItem:hover,.histItem.menuOpen{background:#e9efeb}
+.histItem.on{background:#dfede6;color:#115b46}
+.histItem.selected{background:#e6f2ec;box-shadow:inset 0 0 0 1px #b6d8c7}
+.histMain{flex:1;min-width:0;width:100%;justify-content:flex-start;min-height:56px;align-items:flex-start;text-align:left;white-space:normal;padding:8px 30px 8px 9px;gap:9px;border-radius:9px}
+.histItem.batchMode .histMain{padding-right:9px;padding-left:6px}
+.histMain:hover{background:transparent}
+.histCheck{width:15px;height:15px;margin:0 0 0 9px;accent-color:var(--green);cursor:pointer;flex:none}
+.histMore{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:26px;height:26px;padding:0;border-radius:7px;color:#5b716a;opacity:0;pointer-events:none;transition:opacity .14s,background .14s}
+.histItem:hover .histMore,.histItem:focus-within .histMore,.histItem.menuOpen .histMore{opacity:1;pointer-events:auto}
+.histMore:hover{background:#d7e4dd;color:var(--ink)}.histMore svg{width:15px;height:15px}
+.hist .cut{font-weight:500;width:100%;font-size:13px}.hist .small{font-size:11.5px}
+.badge{display:inline-grid;place-items:center;border:1px solid #dde5df;border-radius:7px;min-width:24px;height:24px;font-size:12px;color:#576e68;background:white;font-weight:600}
+.hist .badge{margin-top:2px}.histItem.on .badge{color:var(--green);border-color:#cfdfd6}
+.itemMenu{position:fixed;z-index:30;min-width:138px;background:white;border:1px solid #d9e4de;border-radius:11px;box-shadow:0 8px 26px #142c2422;padding:5px;display:grid;gap:2px}
+.itemMenu button{width:100%;justify-content:flex-start;padding:7px 10px;font-size:13px;border-radius:8px;gap:8px;color:var(--ink)}
+.itemMenu button:hover{background:#f1f6f3}
+.itemMenu button.dangerItem{color:#c5392d}.itemMenu button.dangerItem:hover{background:#fff0ec;color:#a4281e}
+.itemMenu button svg{width:15px;height:15px}
+.confirmTitle{font-weight:600;color:var(--ink);background:#f5f8f6;border:1px solid var(--line);border-radius:9px;padding:8px 11px;margin:8px 0;font-size:13.5px;overflow-wrap:anywhere}
+.confirmActions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.confirmActions button{min-width:92px;height:36px}
+.emptylist{padding:12px;color:var(--gray);line-height:1.7;font-size:13px}
+.foot{border-top:1px solid #dfe7e2;padding-top:9px;display:grid;gap:2px}
+.foot button{justify-content:flex-start;color:#39504a;font-size:13px;padding:7px 9px}.foot button:hover{background:#e8eeea}
+.foot .footTag{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:99px;background:#e4f2ea;color:var(--green)}
+.foot .small{font-size:11px;padding:4px 9px 0}
+
+main{display:flex;flex-direction:column;position:relative;min-width:0;min-height:0}
+header{padding:0 24px;display:flex;align-items:center;gap:12px;min-height:66px;border-bottom:1px solid var(--line)}
+#title{font-size:15.5px;font-weight:600;max-width:100%;display:block}#rename{padding:3px;color:#73837e}#rename svg{width:15px}
+#sub{font-size:11.5px;color:var(--gray);cursor:pointer}#sub:hover{color:var(--green)}
+.switch{padding:6px 10px;background:#f2f6f4;color:var(--green);font-size:13px;font-weight:600}.switch svg:last-child{width:14px}
+
+#scroll{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#d5e0da transparent}#scroll.blank{display:flex}
+#log,.compose{width:min(100% - 64px,920px);margin:0 auto}
+#log{padding:24px 0 14px;display:flex;flex-direction:column;gap:22px}#scroll.blank #log{margin:auto;padding:20px 0}
+.welcome{text-align:center;margin:0 auto;width:min(700px,100%)}
+.portrait{display:flex;justify-content:center;padding:6px 0 16px;align-items:center}
+.portrait .av{width:58px;height:58px;border-radius:20px;box-shadow:0 4px 12px #173f3012;border:3px solid white;transform:rotate(-8deg)}
+.portrait .av:last-child{transform:rotate(9deg);margin-left:-6px}.portrait svg{width:28px;height:28px}
+h1{font-size:clamp(22px,2.3vw,30px);font-weight:620;letter-spacing:.2px}
+.subtitle{font-size:13.5px;margin:10px 0 26px;color:var(--gray);line-height:1.7}
+.startRow{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px;border-radius:12px;background:#eff7f3;margin-bottom:14px;font-size:13px;color:var(--green);text-align:left}
+.hint{color:var(--gray);font-size:12px;line-height:1.6;margin-top:16px}
+.suggest{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.suggest button{border:1px solid var(--line);background:white;padding:15px;white-space:normal;display:flex;flex-direction:column;text-align:left;align-items:flex-start;border-radius:14px;gap:5px}
+.suggest button:hover{background:#f6faf7;border-color:#abd4c5}.suggest b{font-size:13.5px;font-weight:600}.suggest svg{margin-bottom:4px;color:#118269;width:20px;height:20px}
+.suggest button:nth-child(2) svg{color:#5569ca}.suggest button:nth-child(3) svg{color:#aa7728}.suggest small{font-size:12px;line-height:1.55;color:var(--gray)}
+
+.av{display:inline-grid;place-items:center;border-radius:11px;width:35px;height:35px;flex:none}.av svg{width:20px;height:20px}
+.co{color:var(--green);background:#dff4e9}.ag{color:var(--blue);background:var(--bluebg)}.av.user{color:#3f5650;background:#eef3f0}
+.note{color:var(--gray);font-size:12px;align-self:center;background:#f4f7f5;padding:6px 14px;border-radius:14px;max-width:92%;text-align:center;line-height:1.6}
+.msg{display:flex;gap:12px;position:relative;align-items:flex-start}.msg.me{flex-direction:row-reverse}
+.me .meta{justify-content:flex-end}.me .content{margin-left:auto;background:#e6f3ec;padding:11px 16px;border-radius:16px 4px 16px 16px;width:fit-content;max-width:92%}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:#788781;min-height:24px;margin:2px 0 5px;flex-wrap:wrap}.meta b{color:var(--ink);font-size:14px;font-weight:600}
+.meta .copy{padding:3px;opacity:.4}.meta .copy:hover,.msg:hover .copy{opacity:1}.copy svg{width:14px;height:14px}
+.content{line-height:1.82;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:#1e302c}
+.content pre{white-space:pre-wrap;background:#f2f5f4;border-radius:10px;font-family:Consolas,monospace;font-size:12.5px;padding:11px 13px;line-height:1.55;margin:7px 0;overflow-x:auto}
+.content code{background:#eff4f1;border-radius:4px;font-size:12.5px;padding:1px 4px;font-family:Consolas,monospace}
+.content strong{font-weight:600}.content .heading{font-weight:650;font-size:15.5px;display:inline-block;margin-top:4px}
+
+/* Live Workers & Tool Execution Panels */
+.liveGrid{display:grid;grid-template-columns:1fr;gap:14px}.liveGrid.dual{grid-template-columns:repeat(2,minmax(0,1fr))}
+.workerCard{border:1px solid #d7e5de;background:#fbfdfc;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.workerCard.agCard{border-color:#d8e0f7;background:#fafbff}
+.workerStatus{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--green)}
+.agCard .workerStatus{color:var(--blue)}
+.pulseDot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.2s infinite alternate}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+details.toolBox{border:1px solid var(--line);border-radius:10px;background:#f7faf8;padding:6px 10px;margin-top:6px;font-size:12.5px}
+details.toolBox summary{cursor:pointer;color:#3d5950;font-weight:500;user-select:none;padding:2px 0}
+.toolList{display:grid;gap:6px;margin-top:8px}
+.toolRow{border:1px solid #e3ebe6;background:white;border-radius:8px;padding:7px 9px;font-size:12px}
+.toolRow pre{margin:5px 0 0;background:#f3f6f5;padding:6px 8px;border-radius:6px;font-size:11.5px;max-height:140px;overflow:auto;white-space:pre-wrap;font-family:Consolas,monospace}
+.planBox{border-left:3px solid #7ab9a4;padding:4px 10px;background:#f3f9f6;border-radius:0 8px 8px 0;font-size:12px;display:grid;gap:3px}
+
+/* File Change Cards */
+.changeList{display:grid;gap:7px;margin-top:10px}
+.fileCard{border:1px solid #d9e7df;background:#f7fbf9;border-radius:11px;padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fileCard .fileMeta{flex:1;min-width:180px}
+.fileCard b{font-size:13px;color:#1e4134;display:block}.fileCard small{font-size:11.5px;color:#6c8277;display:block}
+.fileCard .fileBtns{display:flex;gap:4px;flex-wrap:wrap}.fileCard .fileBtns button{padding:4px 8px;font-size:11.5px;border:1px solid #d4e3da;background:white;color:#285847}
+.fileCard .fileBtns button:hover{background:#e9f4ee}
+
+/* Composer */
+.compose{padding:7px 0 11px;position:relative}
+.box{border-radius:18px;background:white;border:1px solid #cedbd6;box-shadow:0 5px 22px #183c300f;padding:10px 13px 10px}
+.box:focus-within{border-color:#77a999;box-shadow:0 4px 20px #174b3b10,0 0 0 2px #e3f2ed}
+#draft,.splitInput{resize:none;width:100%;line-height:1.68;font-size:14.5px;display:block;border:none;min-height:54px;padding:6px 3px 4px;max-height:145px}
+.splitPane{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.splitCol{border:1px solid var(--line);border-radius:11px;padding:7px 10px;background:#fafcfb}
+.splitCol label{font-size:12px;font-weight:600;color:#35564c;display:block;margin-bottom:3px}
+.splitInput{background:transparent;min-height:52px;font-size:13.5px}
+.switches{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.switches button{font-size:12px;padding:4px 9px;color:#5e6f69;background:#f4f7f6}
+.switches button.on{color:var(--green);background:#dff1e7;font-weight:600}
+.switches button.blueOn{color:var(--blue);background:var(--bluebg);font-weight:600}
+.toolbar{gap:5px;flex-wrap:wrap}.toolbar .icon{padding:7px;color:#576b65}
+.toolbar select{background:#f5f8f6;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12px;cursor:pointer}
+.toolbar .primary{height:35px;padding:0 14px}
+.help{text-align:center;font-size:11.5px;margin-top:8px;color:#78857f}
+.progress{font-size:12.5px;color:#35564d;display:flex;gap:6px;align-items:center;margin-bottom:7px;min-height:34px;flex-wrap:wrap}
+.progress button{font-weight:600;font-size:12px;padding:6px 10px}.progress svg{width:14px;height:14px}
+.indicator{width:8px;height:8px;border-radius:50%;background:#21a583;box-shadow:0 0 0 4px #e2f6ed;margin:0 4px}
+.files{flex-wrap:wrap;gap:5px;margin-top:4px}.files button{padding:4px 8px;font-size:12px;max-width:260px;background:#eff4f1}
+#jump{position:absolute;left:50%;top:-34px;background:#fff;box-shadow:0 3px 12px #162e2020;border:1px solid var(--line);border-radius:18px;padding:6px;z-index:2}
+#access{border-radius:8px;padding:5px 9px;font-size:12px;gap:5px;background:#eef3f1}#access.enabled{background:#e4f3eb;color:#0f614c}
+#dirLine{min-width:0;max-width:210px}#location{font-size:12px;padding:4px 5px;max-width:100%;display:block;color:#566960;overflow:hidden;text-overflow:ellipsis}
+
+/* Modals */
+dialog{width:460px;max-width:94vw;max-height:90vh;overflow:auto;background:white;border:none;border-radius:18px;box-shadow:0 14px 48px #152c2430;padding:20px 22px;color:var(--ink)}
+dialog.wide{width:760px}dialog.xwide{width:860px}
+dialog::backdrop{background:#142a2550}
+h2{font-size:17.5px;font-weight:650}.dialogHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:sticky;top:0;background:white;padding-bottom:8px;border-bottom:1px solid #eef2ef;z-index:2}
+.dialogHead button{padding:5px}
+.choice{width:100%;text-align:left;display:flex;justify-content:flex-start;gap:12px;padding:11px 10px;border:1px solid transparent}.choice:hover{background:#f4f8f6}
+.choice .badge{height:30px;width:30px}.choice.checked{background:#eaf6ef;border-color:#b8decb}.choice .small{white-space:normal;line-height:1.5}.choice b{font-size:13.5px;font-weight:600}.choice svg:last-child{margin-left:auto;color:var(--green)}
+dialog p{line-height:1.7;font-size:13px;color:var(--gray);margin:10px 0 6px}
+dialog input,dialog select,dialog textarea{width:100%;padding:9px 10px;border:1px solid #d4e0da;border-radius:9px;background:white;font-size:13.5px}
+dialog input:focus,dialog select:focus,dialog textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #e1f5ec}
+
+/* Permission Panel */
+.permModes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.permModeBtn{border:1px solid var(--line);border-radius:11px;padding:10px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;white-space:normal}
+.permModeBtn.on{border-color:var(--green);background:#e7f5ee}.permModeBtn b{font-size:13px}.permModeBtn small{font-size:11px;color:var(--gray);line-height:1.4}
+.permTable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.permTable th,.permTable td{padding:7px 8px;border-bottom:1px solid #edf2ef;text-align:left;vertical-align:middle}
+.permTable th{background:#f5f8f6;color:#4f665f;font-weight:600;position:sticky;top:0}
+.permTable select{padding:4px 6px;font-size:12px;width:auto;min-width:94px}
+.tabBar{display:flex;gap:6px;margin:8px 0}.tabBar button{padding:5px 12px;border:1px solid var(--line);font-size:12.5px}.tabBar button.on{background:var(--green);color:white;border-color:var(--green)}
+
+/* Permission Prompt Dialog */
+#permDialog{width:560px;border:2px solid #e6b87a}
+.permBanner{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.permField{margin:8px 0;font-size:13px}.permField label{font-size:11.5px;color:var(--gray);display:block;margin-bottom:2px}
+.permCode{background:#1d2b28;color:#e6f4ee;font-family:Consolas,monospace;font-size:12px;padding:9px 11px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}
+.permActions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+
+/* Capabilities & Diff */
+.capGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.capCard{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafcfb}
+.capCard h3{font-size:14.5px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.capList{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.diffPre{background:#172220;color:#dcebe4;padding:12px;border-radius:10px;font-family:Consolas,monospace;font-size:12px;line-height:1.55;overflow:auto;max-height:55vh;white-space:pre}
+.diffAdd{color:#7ee8b4}.diffDel{color:#ff9e92}.diffHunk{color:#8cc4ff}
+.verRow{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fafcfb}
+
+#toast{position:fixed;z-index:20;top:76px;max-width:74%;left:50%;transform:translateX(-50%);border-radius:12px;padding:11px 17px;background:#1e3a33;color:white;box-shadow:0 5px 24px #0e272030;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px;line-height:1.55}
+[hidden]{display:none!important}
+@media(max-width:1020px){body{grid-template-columns:214px minmax(0,1fr)}.permModes{grid-template-columns:repeat(2,1fr)}.capGrid,.liveGrid.dual,.splitPane{grid-template-columns:1fr}#dirLine{display:none}}
+</style></head>
+<body>
+<aside>
+<div class="row brand"><span id="mark"></span><span>DualAI Hub</span><span class="ver">2.0 Preview</span></div>
+<button id="new" class="new primary" data-i="plus">新建对话</button>
+<div class="row find"><span data-icon="search"></span><input placeholder="搜索对话内容" id="query" type="search"></div>
+<div class="row caption spread"><div class="row" style="gap:6px"><span>历史对话</span><span id="total"></span></div><button id="batchBtn" class="captionBtn" type="button">批量管理</button></div>
+<div id="batchBar" class="batchBar" hidden>
+ <div class="batchInfo" id="batchScopeInfo">已选 0 条</div>
+ <div class="batchRow">
+  <button id="batchSelectAll" class="border" type="button">全选</button>
+  <button id="batchExit" class="soft" type="button">退出管理</button>
+ </div>
+ <button id="batchDelete" class="dangerSolid batchDelBtn" type="button" disabled>删除选中对话</button>
+</div>
+<div id="hist" class="hist"></div>
+<div class="foot">
+ <button id="workarea" data-i="shield"><span>权限管理</span><span class="footTag" id="permBadge">仅聊天</span></button>
+ <button id="capsBtn" data-i="plug"><span>能力与工具</span></button>
+ <button id="models" data-i="sliders"><span>模型与推理</span></button>
+ <button id="memoryBtn" data-i="brain"><span>研究记忆</span></button>
+ <button id="data" data-i="folder"><span>本地文件</span></button>
+ <div class="small">%LOCALAPPDATA%\DualAI-Hub</div>
+</div>
+</aside>
+<main>
+<header>
+ <div class="stack grow"><div class="row"><span class="cut" id="title">新对话</span><button id="rename" title="重命名" data-i="edit" hidden></button></div><div class="cut" id="sub">Codex · Antigravity</div></div>
+ <button id="versionsBtn" class="soft" data-i="history" title="查看项目文件历史版本">版本记录</button>
+ <button id="mode" class="switch">E　自由群聊</button>
+ <button id="export" class="border" data-i="export" disabled>导出</button>
+</header>
+<div id="scroll" class="blank"><div id="log"></div></div>
+<div class="compose">
+ <button id="jump" hidden data-i="down" title="回到最新发言"></button>
+ <div class="progress" id="progress" hidden>
+  <span class="indicator"></span><span class="grow cut" id="activity"></span>
+  <button id="steerBtn" class="soft" hidden>追加指令</button>
+  <button id="pause" class="soft"></button>
+  <button class="danger" id="stop" data-i="stop">立即打断</button>
+ </div>
+ <div class="box">
+  <div class="row spread wrap">
+   <div class="switches" id="targets"></div>
+   <div class="switches" id="eExtras" hidden>
+    <button id="parallelToggle" title="双方同时并行执行">并行执行</button>
+    <button id="splitToggle" title="分别向 Codex 与反重力派发不同子任务">分别派发</button>
+   </div>
+  </div>
+  <div id="files" class="row files"></div>
+  <div id="splitPane" class="splitPane" hidden>
+   <div class="splitCol"><label for="splitCodex">派发给 Codex 的任务</label><textarea id="splitCodex" class="splitInput" rows="2" placeholder="例如：编写并运行数据分析脚本，生成统计结果…"></textarea></div>
+   <div class="splitCol"><label for="splitAgy">派发给 反重力 (Antigravity) 的任务</label><textarea id="splitAgy" class="splitInput" rows="2" placeholder="例如：撰写方法论与结果解读，或独立核查方案…"></textarea></div>
+  </div>
+  <textarea id="draft" aria-label="输入消息" rows="2" placeholder="输入任务或消息，可用 @Codex / @反重力 / @双方 指定发言人…" disabled></textarea>
+  <div class="row toolbar">
+   <button class="icon" data-i="clip" id="attach" title="添加图片、Word、Excel、PPT、PDF、代码或数据文件"></button>
+   <input type="file" id="picker" multiple hidden>
+   <select id="rounds" title="每轮双方各发言一次"><option value="1">讨论 1 轮</option><option value="2">讨论 2 轮</option><option value="3">讨论 3 轮</option><option value="4">讨论 4 轮</option><option value="5">讨论 5 轮</option><option value="8">讨论 8 轮</option></select>
+   <button id="access" title="打开权限管理与工作目录">权限管理</button>
+   <span id="dirLine"><button id="location"></button></span>
+   <span class="grow small cut" id="tip"></span>
+   <button id="breakSend" class="danger" hidden>打断并发送</button>
+   <button id="send" class="primary" disabled>发送</button>
+  </div>
+ </div>
+ <div class="help" id="help">Enter 发送 · Shift + Enter 换行 · Esc 立即打断 · 双 AI 均支持原生识图与持久化会话</div>
+</div>
+</main>
+<div id="itemMenu" class="itemMenu" hidden></div>
+<dialog id="dialog"></dialog>
+<dialog id="permDialog"></dialog>
+<div id="toast" hidden></div>
+<script src="ui.js"></script>
+</body></html>
